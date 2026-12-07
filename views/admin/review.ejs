@@ -1,0 +1,63 @@
+<%- include('_start') %>
+<div class="admin-head">
+  <div>
+    <h1><%= title %></h1>
+    <p>Everything waiting for approval, oldest first. Check consent before approving: without it, names and photos stay hidden.</p>
+  </div>
+</div>
+
+<% if (!queue.length) { %>
+  <%- include('../partials/empty', { heading: 'All caught up', message: 'Nothing is waiting for approval right now.' }) %>
+<% } %>
+
+<div class="queue">
+  <% queue.forEach(function (q) { %>
+    <article class="queue-item" aria-labelledby="q-<%= q.kind %>-<%= q.id %>">
+      <h2 class="h3" id="q-<%= q.kind %>-<%= q.id %>"><a href="<%= adminItemUrl(q.kind, q.id) %>"><%= q.title %></a></h2>
+      <div class="queue-meta">
+        <span class="pill pill-<%= q.hub %>"><%= hubLabel(q.hub) %></span>
+        <span class="pill pill-type"><%= q.kind === 'post' ? 'Post' : typeLabel(q.type) %></span>
+        <% if (q.service_category) { %><span class="pill"><%= categoryLabel(q.service_category) %></span><% } %>
+        <%- include('_consent-pill', { consent: q.consent }) %>
+        <span>Submitted by <%= q.created_by_name || 'Unknown' %> · <%= formatDateTime(q.submitted_at || q.updated_at) %></span>
+      </div>
+      <% if (q.summary) { %><p><%= q.summary.length > 220 ? q.summary.slice(0, 220) + '…' : q.summary %></p><% } %>
+      <p class="small muted">Student: <%= q.student_name || 'not given' %><% if (q.student_grade) { %>, <%= q.student_grade %><% } %><% if (q.media || q.has_inline_images) { %> · has images or files<% } %></p>
+      <% if (q.review_note) { %><p class="small"><strong>Earlier note:</strong> <%= q.review_note %></p><% } %>
+      <div class="queue-actions">
+        <%- include('_approve-buttons', { kind: q.kind, id: q.id, title: q.title, returnTo: '/admin/review' }) %>
+        <details class="sendback">
+          <summary class="btn btn-ghost btn-sm">Send back…</summary>
+          <form method="post" action="<%= (q.kind === 'post' ? '/admin/posts/' : '/admin/evidence/') + q.id %>/send-back">
+            <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+            <input type="hidden" name="return_to" value="/admin/review">
+            <label for="note-<%= q.kind %>-<%= q.id %>">Note for the author</label>
+            <textarea id="note-<%= q.kind %>-<%= q.id %>" name="note" maxlength="1000" placeholder="What should they change before resubmitting?"></textarea>
+            <div class="form-actions"><button class="btn btn-outline btn-sm" type="submit">Send back to draft</button></div>
+          </form>
+        </details>
+      </div>
+    </article>
+  <% }) %>
+</div>
+
+<section class="section-tight" aria-labelledby="recent-title">
+  <div class="table-wrap">
+    <table class="data stack">
+      <caption id="recent-title">Recently published</caption>
+      <thead><tr><th scope="col">Title</th><th scope="col">Consent</th><th scope="col">Approved by</th><th scope="col">Published</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+        <% recent.forEach(function (r) { %>
+          <tr>
+            <td class="title-cell"><a href="<%= itemUrl(r) %>"><%= r.title %></a><span class="sub"><%= r.kind === 'post' ? 'Post' : 'Evidence' %> · <%= hubLabel(r.hub) %></span></td>
+            <td data-label="Consent"><% if (r.consent) { %><span class="pill pill-ok">Yes</span><% } else { %><span class="pill pill-warn">No</span><% } %></td>
+            <td data-label="Approved by"><%= r.approved_by_name || '-' %></td>
+            <td data-label="Published"><%= formatShortDate(r.published_at) %></td>
+            <td class="actions"><a class="btn btn-ghost btn-sm" href="<%= adminItemUrl(r.kind, r.id) %>">Review</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<%- include('_end') %>

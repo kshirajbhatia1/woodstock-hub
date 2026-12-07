@@ -1,0 +1,66 @@
+<%- include('_start') %>
+<div class="admin-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p>Welcome back, <%= currentUser.name.split(' ')[0] %>.</p>
+  </div>
+  <div class="form-actions">
+    <a class="btn" href="/admin/posts/new">Write a post</a>
+    <a class="btn btn-outline" href="/admin/evidence/new">Add evidence</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <a class="stat" href="/admin/posts?status=published"><span class="stat-label">Published posts</span><span class="stat-value"><%= stats.publishedPosts %></span></a>
+  <a class="stat stat-gold" href="/admin/review"><span class="stat-label">Awaiting approval</span><span class="stat-value"><%= stats.pending %></span></a>
+  <a class="stat stat-sky" href="/admin/evidence?status=published"><span class="stat-label">Evidence items</span><span class="stat-value"><%= stats.evidence %></span></a>
+  <% if (can.manageUsers(currentUser)) { %>
+    <a class="stat stat-brown" href="/admin/users"><span class="stat-label">Admins</span><span class="stat-value"><%= stats.admins %></span></a>
+  <% } else { %>
+    <div class="stat stat-brown"><span class="stat-label">Admins</span><span class="stat-value"><%= stats.admins %></span></div>
+  <% } %>
+</div>
+
+<div class="split-admin">
+  <section aria-labelledby="queue-title">
+    <div class="table-wrap">
+      <table class="data stack">
+        <caption id="queue-title">Awaiting approval</caption>
+        <thead>
+          <tr><th scope="col">Title</th><th scope="col">Submitted</th><th scope="col">Consent</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+        </thead>
+        <tbody>
+          <% if (!queue.length) { %>
+            <tr><td colspan="4" class="muted">Nothing is waiting. Everything submitted has been reviewed.</td></tr>
+          <% } %>
+          <% queue.forEach(function (q) { %>
+            <tr>
+              <td class="title-cell">
+                <a href="<%= adminItemUrl(q.kind, q.id) %>"><%= q.title %></a>
+                <span class="sub"><%= q.kind === 'post' ? 'Post' : typeLabel(q.type) %> · <%= hubLabel(q.hub) %> · by <%= q.created_by_name || 'Unknown' %></span>
+              </td>
+              <td data-label="Submitted"><time datetime="<%= q.submitted_at || q.updated_at %>"><%= formatShortDate(q.submitted_at || q.updated_at) %></time></td>
+              <td data-label="Consent"><% if (q.consent) { %><span class="pill pill-ok">Yes</span><% } else { %><span class="pill pill-warn">No</span><% } %></td>
+              <td class="actions"><%- include('_approve-buttons', { kind: q.kind, id: q.id, title: q.title, returnTo: '/admin' }) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% if (stats.pending > queue.length) { %><p class="small"><a href="/admin/review">See all <%= stats.pending %> items waiting</a></p><% } %>
+  </section>
+
+  <aside class="panel" aria-labelledby="activity-title">
+    <h2 id="activity-title">Recent activity</h2>
+    <% if (activity.length) { %>
+      <ul class="activity">
+        <% activity.forEach(function (a) { %>
+          <li><strong><%= a.user_name || 'System' %></strong> <%= a.action %><% if (a.detail) { %>: <%= a.detail %><% } %><time datetime="<%= a.created_at %>"><%= formatDateTime(a.created_at) %></time></li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <p class="muted small">Approvals, invites and other changes will be listed here.</p>
+    <% } %>
+  </aside>
+</div>
+<%- include('_end') %>

@@ -1,0 +1,34 @@
+<%- include('../partials/head', { bodyClass: 'admin' }) %>
+<%- include('../partials/header') %>
+<%
+const navItems = [
+  { key: 'dashboard', href: '/admin', label: 'Dashboard' },
+];
+if (can.approve(currentUser)) navItems.push({ key: 'review', href: '/admin/review', label: currentUser.role === 'sponsor' ? 'Sponsor review' : 'Review queue', badge: pendingCount });
+navItems.push({ key: 'posts', href: '/admin/posts', label: can.editAny(currentUser) ? 'Posts' : 'My posts' });
+navItems.push({ key: 'evidence', href: '/admin/evidence', label: can.editAny(currentUser) ? 'Evidence' : 'My evidence' });
+if (can.manageUsers(currentUser)) navItems.push({ key: 'users', href: '/admin/users', label: 'People' });
+navItems.push({ key: 'account', href: '/admin/account', label: 'My account' });
+%>
+<div class="container admin-shell">
+  <nav class="admin-nav" aria-label="Admin">
+    <div class="who">
+      <strong><%= currentUser.name %></strong>
+      <span><%= ROLE_LABELS[currentUser.role] %></span>
+    </div>
+    <ul>
+      <% navItems.forEach(function (n) { %>
+        <li><a href="<%= n.href %>"<% if (adminSection === n.key) { %> aria-current="page"<% } %>><span><%= n.label %></span><% if (n.badge) { %><span class="badge" aria-label="<%= n.badge %> waiting"><%= n.badge %></span><% } %></a></li>
+      <% }) %>
+      <li><hr></li>
+      <li><a href="/"><span>View site</span><span aria-hidden="true">↗</span></a></li>
+      <li>
+        <form method="post" action="/logout">
+          <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+          <button type="submit">Sign out</button>
+        </form>
+      </li>
+    </ul>
+  </nav>
+  <main id="main">
+    <%- include('../partials/flash') %>

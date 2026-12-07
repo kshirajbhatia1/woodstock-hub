@@ -1,0 +1,68 @@
+<%- include('_start') %>
+<div class="admin-head">
+  <div>
+    <h1><%= mineOnly && !can.editAny(currentUser) ? `My ${K.plural.toLowerCase()}` : K.plural %></h1>
+    <p><%= total %> <%= total === 1 ? 'item' : 'items' %><%= filters.status ? ` · ${statusLabel(filters.status).toLowerCase()}` : '' %></p>
+  </div>
+  <a class="btn" href="<%= K.adminPath %>/new"><%= kind === 'post' ? 'Write a post' : 'Add evidence' %></a>
+</div>
+
+<div class="filter-bar">
+  <nav class="chips" aria-label="Filter by status">
+    <% [['', 'All'], ['draft', 'Drafts'], ['pending', 'Awaiting approval'], ['published', 'Published']].forEach(function (c) { %>
+      <a class="chip" href="<%= K.adminPath %><%= query({ status: c[0], q: filters.q, mine: filters.mine }) %>"<% if (filters.status === c[0]) { %> aria-current="true"<% } %>><%= c[1] %></a>
+    <% }) %>
+    <% if (can.editAny(currentUser)) { %>
+      <a class="chip" href="<%= K.adminPath %><%= query({ status: filters.status, q: filters.q, mine: filters.mine ? '' : '1' }) %>"<% if (filters.mine) { %> aria-current="true"<% } %>>Only mine</a>
+    <% } %>
+  </nav>
+  <form class="search-form" role="search" method="get" action="<%= K.adminPath %>">
+    <label class="visually-hidden" for="admin-search">Search</label>
+    <input id="admin-search" type="search" name="q" value="<%= filters.q %>" placeholder="Search titles and text">
+    <% if (filters.status) { %><input type="hidden" name="status" value="<%= filters.status %>"><% } %>
+    <% if (filters.mine) { %><input type="hidden" name="mine" value="1"><% } %>
+    <button class="btn btn-sm" type="submit">Search</button>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table class="data stack">
+    <caption class="visually-hidden"><%= K.plural %></caption>
+    <thead>
+      <tr>
+        <th scope="col">Title</th>
+        <% if (kind === 'evidence') { %><th scope="col">Type</th><% } %>
+        <th scope="col">Hub</th>
+        <th scope="col">Status</th>
+        <th scope="col">Consent</th>
+        <th scope="col">Updated</th>
+        <th scope="col"><span class="visually-hidden">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (!items.length) { %>
+        <tr><td colspan="7" class="muted">Nothing matches. <a href="<%= K.adminPath %>/new"><%= kind === 'post' ? 'Write a post' : 'Add evidence' %></a>.</td></tr>
+      <% } %>
+      <% items.forEach(function (i) { %>
+        <tr>
+          <td class="title-cell">
+            <a href="<%= adminItemUrl(kind, i.id) %>"><%= i.title %></a>
+            <span class="sub"><%= kind === 'post' ? i.author_name : i.student_name %><% if (i.created_by_name && can.editAny(currentUser)) { %> · added by <%= i.created_by_name %><% } %></span>
+            <% if (i.review_note && i.status === 'draft') { %><span class="sub">Reviewer note: <%= i.review_note %></span><% } %>
+          </td>
+          <% if (kind === 'evidence') { %><td data-label="Type"><%= typeLabel(i.type) %></td><% } %>
+          <td data-label="Hub"><%= hubLabel(i.hub) %></td>
+          <td data-label="Status"><%- include('_status-pill', { status: i.status }) %></td>
+          <td data-label="Consent"><% if (i.consent) { %><span class="pill pill-ok">Yes</span><% } else { %><span class="pill pill-warn">No</span><% } %></td>
+          <td data-label="Updated"><%= formatShortDate(i.updated_at) %></td>
+          <td class="actions">
+            <% if (can.editItem(currentUser, i)) { %><a class="btn btn-outline btn-sm" href="<%= adminItemUrl(kind, i.id, 'edit') %>">Edit<span class="visually-hidden">: <%= i.title %></span></a><% } %>
+            <a class="btn btn-ghost btn-sm" href="<%= adminItemUrl(kind, i.id) %>"><%= i.status === 'pending' && can.approve(currentUser) ? 'Review' : 'Preview' %><span class="visually-hidden">: <%= i.title %></span></a>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/pagination', { pager: pager, base: K.adminPath, params: filters }) %>
+<%- include('_end') %>

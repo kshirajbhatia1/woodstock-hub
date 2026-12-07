@@ -1,0 +1,122 @@
+<%- include('_start', { scripts: ['/js/admin.js'] }) %>
+<% const action = item ? `/admin/evidence/${item.id}` : '/admin/evidence'; %>
+<div class="admin-head">
+  <div>
+    <h1><%= title %></h1>
+    <% if (item) { %><p><%- include('_status-pill', { status: item.status }) %> <% if (item.status === 'published') { %><a href="<%= itemUrl(item) %>">View on site</a><% } %></p><% } %>
+  </div>
+  <% if (item) { %><a class="btn btn-outline btn-sm" href="/admin/evidence/<%= item.id %>/review">Preview</a><% } %>
+</div>
+
+<% if (item && item.review_note && item.status === 'draft') { %>
+  <div class="notice notice-warn"><%- include('../partials/icon', { name: 'info' }) %><p><strong>Reviewer note:</strong> <%= item.review_note %></p></div>
+<% } %>
+<% if (Object.keys(errors).length) { %>
+  <div class="notice notice-danger" role="alert"><p>Please fix the highlighted fields below.</p></div>
+<% } %>
+
+<form method="post" action="<%= action %>?_csrf=<%= encodeURIComponent(csrfToken()) %>" enctype="multipart/form-data" novalidate data-max-bytes="<%= maxUploadBytes %>" data-evidence-form>
+  <div class="editor-layout">
+    <div>
+      <div class="field<%= errors.title ? ' has-error' : '' %>">
+        <label for="title">Title</label>
+        <input id="title" name="title" type="text" required maxlength="150" value="<%= values.title || '' %>"<% if (errors.title) { %> aria-invalid="true" aria-describedby="title-error"<% } %>>
+        <%- include('_field-error', { field: 'title' }) %>
+      </div>
+
+      <fieldset class="radio-cards field">
+        <legend>Type of evidence</legend>
+        <div class="form-row">
+          <% [['photo', 'An image file'], ['report', 'A PDF or a link to one'], ['video', 'A YouTube/Vimeo link or MP4'], ['reflection', 'Written reflection only']].forEach(function (t) { %>
+            <label class="radio-card">
+              <input type="radio" name="type" value="<%= t[0] %>"<% if (values.type === t[0]) { %> checked<% } %> data-type-radio>
+              <span><%= typeLabel(t[0]) %><small><%= t[1] %></small></span>
+            </label>
+          <% }) %>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="description">Description</label>
+        <span class="hint" id="desc-hint">What is this, and what was happening?</span>
+        <textarea id="description" name="description" rows="4" maxlength="1500" aria-describedby="desc-hint"><%= values.description || '' %></textarea>
+      </div>
+
+      <div class="panel field">
+        <h2>File or link</h2>
+        <% if (values.file) { %>
+          <div class="current-file">
+            <% if (/\.(jpg|png|webp|gif)$/.test(values.file)) { %><img src="/uploads/<%= values.file %>" alt=""><% } else { %><a href="/uploads/<%= values.file %>" target="_blank" rel="noopener">Current file</a><% } %>
+            <label class="check"><input type="checkbox" name="remove_file" value="1"> Remove file</label>
+          </div>
+        <% } %>
+        <div class="field<%= errors.link_url ? ' has-error' : '' %>">
+          <label for="link_url">Link</label>
+          <span class="hint" id="link-hint">For videos, a YouTube or Vimeo address embeds the player. Any https:// link works for reports.</span>
+          <input id="link_url" name="link_url" type="url" maxlength="500" placeholder="https://" value="<%= values.link_url || '' %>" aria-describedby="link-hint<%= errors.link_url ? ' link_url-error' : '' %>"<% if (errors.link_url) { %> aria-invalid="true"<% } %>>
+          <%- include('_field-error', { field: 'link_url' }) %>
+        </div>
+        <div class="field<%= errors.file_alt ? ' has-error' : '' %>" data-photo-only>
+          <label for="file_alt">Photo description (alt text)</label>
+          <span class="hint">Describe what the photo shows for people using screen readers.</span>
+          <input id="file_alt" name="file_alt" type="text" maxlength="200" value="<%= values.file_alt || '' %>"<% if (errors.file_alt) { %> aria-invalid="true" aria-describedby="file_alt-error"<% } %>>
+          <%- include('_field-error', { field: 'file_alt' }) %>
+        </div>
+      </div>
+
+      <div class="field<%= errors.reflection ? ' has-error' : '' %>">
+        <label for="reflection">Reflection</label>
+        <span class="hint" id="refl-hint">What did you learn? What would you do differently? (Required for reflection-type evidence.)</span>
+        <textarea id="reflection" name="reflection" rows="8" maxlength="8000" aria-describedby="refl-hint<%= errors.reflection ? ' reflection-error' : '' %>"<% if (errors.reflection) { %> aria-invalid="true"<% } %>><%= values.reflection || '' %></textarea>
+        <%- include('_field-error', { field: 'reflection' }) %>
+      </div>
+    </div>
+
+    <div class="editor-side">
+      <div class="panel">
+        <%- include('_status-field') %>
+        <div class="form-actions"><button class="btn btn-block" type="submit">Save</button></div>
+      </div>
+
+      <div class="panel">
+        <h2>Student</h2>
+        <div class="field">
+          <label for="student_name">Student or group name</label>
+          <input id="student_name" name="student_name" type="text" maxlength="120" value="<%= values.student_name || '' %>">
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="student_grade">Grade</label>
+            <input id="student_grade" name="student_grade" type="text" maxlength="20" list="grades" value="<%= values.student_grade || '' %>">
+            <datalist id="grades"><% C.GRADES.forEach(function (g) { %><option value="<%= g %>"><% }) %></datalist>
+          </div>
+          <div class="field">
+            <label for="event_date">Date of activity</label>
+            <input id="event_date" name="event_date" type="date" value="<%= values.event_date || '' %>">
+          </div>
+        </div>
+        <%- include('_consent-field') %>
+      </div>
+
+      <%- include('_common-fields') %>
+
+      <div class="panel">
+        <h2>Upload</h2>
+        <div class="field<%= errors.file ? ' has-error' : '' %>">
+          <label for="file"><%= values.file ? 'Replace file' : 'Choose a file' %></label>
+          <span class="hint" id="file-hint">Photos: JPG, PNG, WEBP, GIF. Reports: PDF. Videos: MP4. Up to <%= Math.round(maxUploadBytes / 1048576) %> MB.</span>
+          <input id="file" name="file" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.mp4,.m4v" data-size-check aria-describedby="file-hint<%= errors.file ? ' file-error' : '' %>"<% if (errors.file) { %> aria-invalid="true"<% } %>>
+          <%- include('_field-error', { field: 'file' }) %>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<% if (item && can.deleteItem(currentUser, item)) { %>
+  <form method="post" action="/admin/evidence/<%= item.id %>/delete" data-confirm="Delete “<%= item.title %>”? This can’t be undone.">
+    <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+    <button class="btn btn-danger btn-sm" type="submit">Delete evidence</button>
+  </form>
+<% } %>
+<%- include('_end') %>

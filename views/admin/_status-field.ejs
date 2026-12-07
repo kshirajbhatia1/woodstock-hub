@@ -1,0 +1,15 @@
+<fieldset class="radio-cards">
+  <legend>Status</legend>
+  <% const descriptions = {
+    draft: 'Only you and the admins can see it.',
+    pending: can.approve(currentUser) ? 'Put it in the review queue.' : 'Send it to an admin to review and publish.',
+    published: 'Live on the site straight away.',
+  }; %>
+  <% statuses.forEach(function (s) { %>
+    <label class="radio-card">
+      <input type="radio" name="status" value="<%= s %>"<% if (values.status === s) { %> checked<% } %>>
+      <span><%= s === 'pending' ? 'Submit for approval' : statusLabel(s) %><small><%= descriptions[s] %></small></span>
+    </label>
+  <% }) %>
+</fieldset>
+<% if (!can.approve(currentUser)) { %><p class="small muted">Contributors can’t publish directly. An admin or the department sponsor will review your work.</p><% } %>

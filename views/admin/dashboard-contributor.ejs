@@ -1,0 +1,46 @@
+<%- include('_start') %>
+<div class="admin-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p>Welcome, <%= currentUser.name.split(' ')[0] %>. Everything you submit is reviewed by an admin before it goes live.</p>
+  </div>
+  <div class="form-actions">
+    <a class="btn" href="/admin/posts/new">Write a post</a>
+    <a class="btn btn-outline" href="/admin/evidence/new">Add evidence</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat"><span class="stat-label">My drafts</span><span class="stat-value"><%= myStats.draft %></span></div>
+  <div class="stat stat-gold"><span class="stat-label">Awaiting approval</span><span class="stat-value"><%= myStats.pending %></span></div>
+  <div class="stat stat-sky"><span class="stat-label">Published</span><span class="stat-value"><%= myStats.published %></span></div>
+  <a class="stat stat-brown" href="/about#contribute"><span class="stat-label">How it works</span><span class="stat-value">→</span></a>
+</div>
+
+<div class="table-wrap">
+  <table class="data stack">
+    <caption>My recent work</caption>
+    <thead><tr><th scope="col">Title</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Updated</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+      <% if (!myItems.length) { %>
+        <tr><td colspan="5" class="muted">You haven’t submitted anything yet. Start with a post or a piece of evidence.</td></tr>
+      <% } %>
+      <% myItems.forEach(function (i) { %>
+        <tr>
+          <td class="title-cell">
+            <a href="<%= adminItemUrl(i.kind, i.id) %>"><%= i.title %></a>
+            <% if (i.review_note && i.status === 'draft') { %><span class="sub">Reviewer note: <%= i.review_note %></span><% } %>
+          </td>
+          <td data-label="Type"><%= i.kind === 'post' ? 'Post' : typeLabel(i.type) %></td>
+          <td data-label="Status"><%- include('_status-pill', { status: i.status }) %></td>
+          <td data-label="Updated"><%= formatShortDate(i.updated_at) %></td>
+          <td class="actions">
+            <% if (can.editItem(currentUser, i)) { %><a class="btn btn-outline btn-sm" href="<%= adminItemUrl(i.kind, i.id, 'edit') %>">Edit</a><% } %>
+            <% if (i.status === 'published') { %><a class="btn btn-ghost btn-sm" href="<%= itemUrl(i) %>">View</a><% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('_end') %>

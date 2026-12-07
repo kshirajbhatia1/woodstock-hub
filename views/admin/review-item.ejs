@@ -1,0 +1,97 @@
+<%- include('_start') %>
+<%
+const isPost = kind === 'post';
+const name = isPost ? item.author_name : item.student_name;
+const grade = isPost ? item.author_grade : item.student_grade;
+const hasMedia = isPost ? (item.cover_image || /<img\b/i.test(item.body_html)) : (item.file || item.link_url);
+const embed = !isPost ? videoEmbed(item.link_url) : null;
+%>
+<div class="admin-head">
+  <div>
+    <p class="eyebrow"><%= isPost ? 'Post' : typeLabel(item.type) + ' evidence' %></p>
+    <h1><%= item.title %></h1>
+    <p><%- include('_status-pill', { status: item.status }) %> <% if (item.status === 'published') { %><a href="<%= itemUrl(item) %>">View on site</a><% } %></p>
+  </div>
+  <% if (can.editItem(currentUser, item)) { %><a class="btn btn-outline" href="<%= K.adminPath %>/<%= item.id %>/edit">Edit</a><% } %>
+</div>
+
+<% if (item.review_note && item.status === 'draft') { %>
+  <div class="notice notice-warn"><%- include('../partials/icon', { name: 'info' }) %><p><strong>Reviewer note:</strong> <%= item.review_note %></p></div>
+<% } %>
+
+<div class="review-layout">
+  <div class="preview-frame">
+    <p class="preview-label">Preview (team view: shows everything, including anything hidden publicly)</p>
+    <% if (isPost) { %>
+      <% if (item.cover_image) { %><figure class="article-cover"><img src="/uploads/<%= item.cover_image %>" alt="<%= item.cover_alt || '' %>"></figure><% } %>
+      <% if (item.excerpt) { %><p class="lead"><%= item.excerpt %></p><% } %>
+      <div class="prose"><%- renderRichText(item.body_html) %></div>
+    <% } else { %>
+      <% if (item.file && /\.(jpg|png|webp|gif)$/.test(item.file)) { %><figure class="evidence-media"><img src="/uploads/<%= item.file %>" alt="<%= item.file_alt || '' %>"></figure><% } %>
+      <% if (item.file && /\.mp4$/.test(item.file)) { %><div class="evidence-media video-frame"><video src="/uploads/<%= item.file %>" controls preload="metadata"></video></div><% } %>
+      <% if (item.file && /\.pdf$/.test(item.file)) { %><a class="file-download" href="/uploads/<%= item.file %>" target="_blank" rel="noopener"><%- include('../partials/icon', { name: 'report' }) %><span><strong>Open the attached PDF</strong></span></a><% } %>
+      <% if (embed) { %><div class="evidence-media video-frame"><iframe src="<%= embed %>" title="Video: <%= item.title %>" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen"></iframe></div><% } %>
+      <% if (item.link_url && !embed) { %><a class="file-download" href="<%= item.link_url %>" target="_blank" rel="noopener noreferrer nofollow"><%- include('../partials/icon', { name: 'link' }) %><span><strong>Open link</strong><span class="small muted"><%= item.link_url %></span></span></a><% } %>
+      <% if (item.description) { %><p><%= item.description %></p><% } %>
+      <% if (item.reflection) { %><h2>Reflection</h2><div class="reflection"><%= item.reflection %></div><% } %>
+    <% } %>
+  </div>
+
+  <aside class="editor-side">
+    <% if (can.approve(currentUser)) { %>
+      <div class="panel">
+        <h2>Decision</h2>
+        <% if (item.status !== 'published') { %>
+          <form method="post" action="<%= K.adminPath %>/<%= item.id %>/approve">
+            <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+            <button class="btn btn-block" type="submit">Approve and publish</button>
+          </form>
+          <% if (item.status === 'pending') { %>
+            <form method="post" action="<%= K.adminPath %>/<%= item.id %>/send-back">
+              <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+              <div class="field">
+                <label for="note">Or send back with a note</label>
+                <textarea id="note" name="note" rows="3" maxlength="1000" placeholder="What should change before it’s resubmitted?"></textarea>
+              </div>
+              <button class="btn btn-outline btn-block" type="submit">Send back to draft</button>
+            </form>
+          <% } %>
+        <% } else { %>
+          <p class="small">Published <%= formatDate(item.published_at) %><% if (item.approved_by_name) { %>, approved by <%= item.approved_by_name %><% } %>.</p>
+          <form method="post" action="<%= K.adminPath %>/<%= item.id %>/unpublish" data-confirm="Take “<%= item.title %>” off the public site?">
+            <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+            <button class="btn btn-outline btn-block" type="submit">Unpublish</button>
+          </form>
+        <% } %>
+      </div>
+    <% } else if (item.status === 'pending') { %>
+      <div class="notice"><%- include('../partials/icon', { name: 'info' }) %><p>Waiting for an admin or the department sponsor to review it.</p></div>
+    <% } %>
+
+    <div class="panel">
+      <h2>Privacy check</h2>
+      <ul class="privacy-list">
+        <% if (item.consent) { %>
+          <li class="ok"><%- include('../partials/icon', { name: 'check' }) %><span>Consent recorded: the name “<%= name || '-' %>” will be shown.</span></li>
+          <% if (hasMedia) { %><li class="ok"><%- include('../partials/icon', { name: 'check' }) %><span>Photos and files will be public.</span></li><% } %>
+        <% } else { %>
+          <li class="no"><%- include('../partials/icon', { name: 'x' }) %><span>No consent: shown publicly as “A Woodstock student”.</span></li>
+          <% if (hasMedia) { %><li class="no"><%- include('../partials/icon', { name: 'x' }) %><span>Photos, files and links will be hidden publicly.</span></li><% } %>
+        <% } %>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>Details</h2>
+      <dl class="facts">
+        <div><dt>Student</dt><dd><%= name || '-' %><% if (grade) { %>, <%= grade %><% } %></dd></div>
+        <div><dt>Hub</dt><dd><%= hubLabel(item.hub) %><% if (item.service_category) { %> · <%= categoryLabel(item.service_category) %><% } %></dd></div>
+        <% if (item.subject_name) { %><div><dt>Subject</dt><dd><%= item.subject_name %></dd></div><% } %>
+        <% if (item.tags.length) { %><div><dt>Tags</dt><dd><%= item.tags.map(function (t) { return t.name; }).join(', ') %></dd></div><% } %>
+        <div><dt>Added by</dt><dd><%= item.created_by_name || '-' %>, <%= formatDateTime(item.created_at) %></dd></div>
+        <% if (item.submitted_at) { %><div><dt>Submitted</dt><dd><%= formatDateTime(item.submitted_at) %></dd></div><% } %>
+      </dl>
+    </div>
+  </aside>
+</div>
+<%- include('_end') %>

@@ -1,0 +1,62 @@
+<%- include('_start') %>
+<div class="admin-head">
+  <div>
+    <h1>My account</h1>
+    <p><%= currentUser.email %> · <%= ROLE_LABELS[currentUser.role] %></p>
+  </div>
+</div>
+
+<div class="split">
+  <section class="panel" aria-labelledby="profile-title">
+    <h2 id="profile-title">Profile</h2>
+    <form method="post" action="/admin/account/profile" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+      <div class="field<%= errors.name ? ' has-error' : '' %>">
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" maxlength="80" required value="<%= profile.name %>"<% if (errors.name) { %> aria-invalid="true" aria-describedby="name-error"<% } %>>
+        <%- include('_field-error', { field: 'name' }) %>
+      </div>
+      <div class="field">
+        <label for="grade">Grade or role at school</label>
+        <input id="grade" name="grade" type="text" maxlength="20" list="grades" value="<%= profile.grade %>">
+        <datalist id="grades"><% C.GRADES.forEach(function (g) { %><option value="<%= g %>"><% }) %></datalist>
+      </div>
+      <div class="field">
+        <label for="bio">Short bio</label>
+        <span class="hint">Shown on the About &amp; Team page if you choose to be listed.</span>
+        <textarea id="bio" name="bio" rows="3" maxlength="400"><%= profile.bio %></textarea>
+      </div>
+      <% if (['owner', 'sponsor', 'admin'].includes(currentUser.role)) { %>
+        <div class="field check-card">
+          <label class="check"><input type="checkbox" name="show_on_team" value="1"<% if (profile.show_on_team) { %> checked<% } %>><span>List me on the public Team page (name, role, grade and bio).</span></label>
+        </div>
+      <% } %>
+      <button class="btn" type="submit">Save profile</button>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="pw-title">
+    <h2 id="pw-title">Change password</h2>
+    <form method="post" action="/admin/account/password" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+      <div class="field<%= errors.current_password ? ' has-error' : '' %>">
+        <label for="current_password">Current password</label>
+        <input id="current_password" name="current_password" type="password" autocomplete="current-password" required<% if (errors.current_password) { %> aria-invalid="true" aria-describedby="current_password-error"<% } %>>
+        <%- include('_field-error', { field: 'current_password' }) %>
+      </div>
+      <div class="field<%= errors.new_password ? ' has-error' : '' %>">
+        <label for="new_password">New password</label>
+        <span class="hint" id="np-hint">At least 10 characters.</span>
+        <input id="new_password" name="new_password" type="password" autocomplete="new-password" required aria-describedby="np-hint<%= errors.new_password ? ' new_password-error' : '' %>"<% if (errors.new_password) { %> aria-invalid="true"<% } %>>
+        <%- include('_field-error', { field: 'new_password' }) %>
+      </div>
+      <div class="field<%= errors.new_password_confirm ? ' has-error' : '' %>">
+        <label for="new_password_confirm">Type the new password again</label>
+        <input id="new_password_confirm" name="new_password_confirm" type="password" autocomplete="new-password" required<% if (errors.new_password_confirm) { %> aria-invalid="true" aria-describedby="new_password_confirm-error"<% } %>>
+        <%- include('_field-error', { field: 'new_password_confirm' }) %>
+      </div>
+      <button class="btn" type="submit">Change password</button>
+    </form>
+  </section>
+</div>
+<%- include('_end') %>

@@ -1,0 +1,109 @@
+<%- include('_start') %>
+<div class="admin-head">
+  <div>
+    <h1>People</h1>
+    <p><%= currentUser.role === 'owner' ? 'Invite admins, the department sponsor and contributors. Change roles or deactivate accounts.' : 'Invite contributors and manage their accounts.' %></p>
+  </div>
+</div>
+
+<div class="stack-admin">
+  <section class="panel invite-panel" aria-labelledby="invite-title">
+    <h2 id="invite-title">Invite someone</h2>
+    <p class="small muted">You’ll get a one-time link to send them. It expires in 7 days.</p>
+    <form class="invite-form" method="post" action="/admin/users/invite" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+      <div class="field<%= errors.name ? ' has-error' : '' %>">
+        <label for="invite-name">Name</label>
+        <input id="invite-name" name="name" type="text" maxlength="80" required value="<%= values.name %>"<% if (errors.name) { %> aria-invalid="true" aria-describedby="name-error"<% } %>>
+        <%- include('_field-error', { field: 'name' }) %>
+      </div>
+      <div class="field<%= errors.email ? ' has-error' : '' %>">
+        <label for="invite-email">Email</label>
+        <input id="invite-email" name="email" type="email" maxlength="254" required value="<%= values.email %>"<% if (errors.email) { %> aria-invalid="true" aria-describedby="email-error"<% } %>>
+        <%- include('_field-error', { field: 'email' }) %>
+      </div>
+      <div class="field<%= errors.role ? ' has-error' : '' %>">
+        <label for="invite-role">Role</label>
+        <select id="invite-role" name="role">
+          <% invitableRoles.forEach(function (r) { %><option value="<%= r %>"<% if (values.role === r) { %> selected<% } %>><%= ROLE_LABELS[r] %></option><% }) %>
+        </select>
+        <%- include('_field-error', { field: 'role' }) %>
+      </div>
+      <div class="field"><button class="btn" type="submit">Create invite link</button></div>
+    </form>
+  </section>
+  <div>
+    <div class="table-wrap">
+      <table class="data stack">
+        <caption>Accounts</caption>
+        <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Last sign-in</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+          <% users.filter(function (u) { return !/\.invalid$/.test(u.email); }).forEach(function (u) { %>
+            <tr>
+              <td class="title-cell"><strong><%= u.name %></strong><span class="sub"><%= u.email %></span></td>
+              <td data-label="Role">
+                <% if (can.changeRole(currentUser, u)) { %>
+                  <form class="inline-form" method="post" action="/admin/users/<%= u.id %>/role">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+                    <label class="visually-hidden" for="role-<%= u.id %>">Role for <%= u.name %></label>
+                    <select id="role-<%= u.id %>" name="role">
+                      <% ['sponsor', 'admin', 'contributor'].forEach(function (r) { %><option value="<%= r %>"<% if (u.role === r) { %> selected<% } %>><%= ROLE_LABELS[r] %></option><% }) %>
+                    </select>
+                    <button class="btn btn-ghost btn-sm" type="submit">Save</button>
+                  </form>
+                <% } else { %>
+                  <%= ROLE_LABELS[u.role] %>
+                <% } %>
+              </td>
+              <td data-label="Status"><% if (u.active) { %><span class="pill pill-ok">Active</span><% } else { %><span class="pill pill-draft">Deactivated</span><% } %></td>
+              <td data-label="Last sign-in"><%= u.last_login_at ? formatShortDate(u.last_login_at) : 'Never' %></td>
+              <td class="actions">
+                <% if (can.setActive(currentUser, u)) { %>
+                  <% if (u.active) { %>
+                    <form method="post" action="/admin/users/<%= u.id %>/deactivate" data-confirm="Deactivate <%= u.name %>? They will be signed out and can’t sign in until reactivated.">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+                      <button class="btn btn-outline btn-sm" type="submit">Deactivate<span class="visually-hidden"> <%= u.name %></span></button>
+                    </form>
+                  <% } else { %>
+                    <form method="post" action="/admin/users/<%= u.id %>/reactivate">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+                      <button class="btn btn-outline btn-sm" type="submit">Reactivate<span class="visually-hidden"> <%= u.name %></span></button>
+                    </form>
+                  <% } %>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+    <% if (openInvites.length) { %>
+      <div class="table-wrap section-tight">
+        <table class="data stack">
+          <caption>Open invites</caption>
+          <thead><tr><th scope="col">Invitee</th><th scope="col">Role</th><th scope="col">Expires</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+          <tbody>
+            <% openInvites.forEach(function (i) { %>
+              <tr>
+                <td class="title-cell"><strong><%= i.name %></strong><span class="sub"><%= i.email %> · invited by <%= i.created_by_name || '-' %></span></td>
+                <td data-label="Role"><%= ROLE_LABELS[i.role] %></td>
+                <td data-label="Expires"><%= formatShortDate(i.expires_at) %></td>
+                <td class="actions">
+                  <% if (can.invite(currentUser, i.role)) { %>
+                    <form method="post" action="/admin/users/invites/<%= i.id %>/revoke">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+                      <button class="btn btn-ghost btn-sm" type="submit">Cancel invite<span class="visually-hidden"> for <%= i.name %></span></button>
+                    </form>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+
+</div>
+<%- include('_end') %>

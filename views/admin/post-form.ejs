@@ -1,0 +1,119 @@
+<%- include('_start', { scripts: ['/js/editor.js', '/js/admin.js'] }) %>
+<% const action = item ? `/admin/posts/${item.id}` : '/admin/posts'; %>
+<div class="admin-head">
+  <div>
+    <h1><%= title %></h1>
+    <% if (item) { %><p><%- include('_status-pill', { status: item.status }) %> <% if (item.status === 'published') { %><a href="<%= itemUrl(item) %>">View on site</a><% } %></p><% } %>
+  </div>
+  <% if (item) { %><a class="btn btn-outline btn-sm" href="/admin/posts/<%= item.id %>/review">Preview</a><% } %>
+</div>
+
+<% if (item && item.review_note && item.status === 'draft') { %>
+  <div class="notice notice-warn"><%- include('../partials/icon', { name: 'info' }) %><p><strong>Reviewer note:</strong> <%= item.review_note %></p></div>
+<% } %>
+<% if (Object.keys(errors).length) { %>
+  <div class="notice notice-danger" role="alert"><p>Please fix the highlighted fields below.</p></div>
+<% } %>
+
+<form method="post" action="<%= action %>?_csrf=<%= encodeURIComponent(csrfToken()) %>" enctype="multipart/form-data" novalidate data-editor-form data-max-bytes="<%= maxUploadBytes %>">
+  <div class="editor-layout">
+    <div>
+      <div class="field<%= errors.title ? ' has-error' : '' %>">
+        <label for="title">Title</label>
+        <input id="title" name="title" type="text" required maxlength="150" value="<%= values.title || '' %>"<% if (errors.title) { %> aria-invalid="true" aria-describedby="title-error"<% } %>>
+        <%- include('_field-error', { field: 'title' }) %>
+      </div>
+      <div class="field">
+        <label for="excerpt">Summary</label>
+        <span class="hint" id="excerpt-hint">One or two sentences shown on cards and at the top of the post.</span>
+        <textarea id="excerpt" name="excerpt" maxlength="300" rows="2" aria-describedby="excerpt-hint"><%= values.excerpt || '' %></textarea>
+      </div>
+      <div class="field<%= errors.body_html ? ' has-error' : '' %>">
+        <span class="label" id="body-label">Article</span>
+        <div class="editor js-only" data-editor data-upload-url="/admin/uploads/image" data-target="body_html">
+          <div class="editor-toolbar" role="toolbar" aria-label="Formatting" aria-controls="editor-area">
+            <button type="button" data-cmd="formatBlock" data-value="h2" title="Heading">H2</button>
+            <button type="button" data-cmd="formatBlock" data-value="h3" title="Subheading">H3</button>
+            <button type="button" data-cmd="formatBlock" data-value="p" title="Paragraph">¶</button>
+            <span class="sep" aria-hidden="true"></span>
+            <button type="button" data-cmd="bold" title="Bold (Ctrl+B)" aria-label="Bold"><strong>B</strong></button>
+            <button type="button" data-cmd="italic" title="Italic (Ctrl+I)" aria-label="Italic"><em>I</em></button>
+            <span class="sep" aria-hidden="true"></span>
+            <button type="button" data-cmd="insertUnorderedList" title="Bulleted list" aria-label="Bulleted list">• List</button>
+            <button type="button" data-cmd="insertOrderedList" title="Numbered list" aria-label="Numbered list">1. List</button>
+            <button type="button" data-cmd="formatBlock" data-value="blockquote" title="Quote" aria-label="Quote">“ ”</button>
+            <span class="sep" aria-hidden="true"></span>
+            <button type="button" data-action="link" title="Add link">Link</button>
+            <button type="button" data-cmd="unlink" title="Remove link">Unlink</button>
+            <button type="button" data-action="image" title="Upload an image">Image</button>
+            <button type="button" data-cmd="removeFormat" title="Clear formatting">Clear</button>
+          </div>
+          <div class="editor-area" id="editor-area" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="body-label" data-placeholder="Start writing…"></div>
+          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-image-input hidden>
+          <div class="editor-status" aria-live="polite" data-editor-status></div>
+        </div>
+        <div class="editor-source">
+          <span class="hint no-js-only">Write in plain text: leave a blank line between paragraphs.</span>
+          <textarea id="body_html" name="body_html" rows="16" aria-labelledby="body-label"<% if (errors.body_html) { %> aria-invalid="true" aria-describedby="body_html-error"<% } %>><%= values.body_html || '' %></textarea>
+        </div>
+        <%- include('_field-error', { field: 'body_html' }) %>
+      </div>
+    </div>
+
+    <div class="editor-side">
+      <div class="panel">
+        <%- include('_status-field') %>
+        <div class="form-actions">
+          <button class="btn btn-block" type="submit">Save</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Author</h2>
+        <div class="field<%= errors.author_name ? ' has-error' : '' %>">
+          <label for="author_name">Student author</label>
+          <input id="author_name" name="author_name" type="text" maxlength="80" required value="<%= values.author_name || '' %>"<% if (errors.author_name) { %> aria-invalid="true" aria-describedby="author_name-error"<% } %>>
+          <%- include('_field-error', { field: 'author_name' }) %>
+        </div>
+        <div class="field">
+          <label for="author_grade">Grade</label>
+          <input id="author_grade" name="author_grade" type="text" maxlength="20" list="grades" value="<%= values.author_grade || '' %>">
+          <datalist id="grades"><% C.GRADES.forEach(function (g) { %><option value="<%= g %>"><% }) %></datalist>
+        </div>
+        <%- include('_consent-field') %>
+      </div>
+
+      <%- include('_common-fields') %>
+
+      <div class="panel">
+        <h2>Cover image</h2>
+        <% if (values.cover_image) { %>
+          <div class="current-file">
+            <img src="/uploads/<%= values.cover_image %>" alt="">
+            <label class="check"><input type="checkbox" name="remove_cover" value="1"> Remove</label>
+          </div>
+        <% } %>
+        <div class="field<%= errors.cover ? ' has-error' : '' %>">
+          <label for="cover"><%= values.cover_image ? 'Replace image' : 'Upload image' %></label>
+          <span class="hint">JPG, PNG, WEBP or GIF, up to <%= Math.round(maxUploadBytes / 1048576) %> MB.</span>
+          <input id="cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-size-check>
+          <%- include('_field-error', { field: 'cover' }) %>
+        </div>
+        <div class="field<%= errors.cover_alt ? ' has-error' : '' %>">
+          <label for="cover_alt">Image description (alt text)</label>
+          <span class="hint">Describe what the image shows for people using screen readers.</span>
+          <input id="cover_alt" name="cover_alt" type="text" maxlength="200" value="<%= values.cover_alt || '' %>"<% if (errors.cover_alt) { %> aria-invalid="true" aria-describedby="cover_alt-error"<% } %>>
+          <%- include('_field-error', { field: 'cover_alt' }) %>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<% if (item && can.deleteItem(currentUser, item)) { %>
+  <form method="post" action="/admin/posts/<%= item.id %>/delete" data-confirm="Delete “<%= item.title %>”? This can’t be undone.">
+    <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+    <button class="btn btn-danger btn-sm" type="submit">Delete post</button>
+  </form>
+<% } %>
+<%- include('_end') %>

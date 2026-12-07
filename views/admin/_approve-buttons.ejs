@@ -1,0 +1,7 @@
+<% const base = (kind === 'post' ? '/admin/posts/' : '/admin/evidence/') + id; %>
+<form method="post" action="<%= base %>/approve">
+  <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+  <input type="hidden" name="return_to" value="<%= returnTo %>">
+  <button class="btn btn-sm" type="submit">Approve<span class="visually-hidden">: <%= title %></span></button>
+</form>
+<a class="btn btn-outline btn-sm" href="<%= base %>/review">Review<span class="visually-hidden">: <%= title %></span></a>

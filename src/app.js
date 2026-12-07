@@ -81,6 +81,24 @@ function createApp({ db, config }) {
     })
   );
 
+  // Logo: shown once public/images/logo.png exists, otherwise a text wordmark.
+  const logoPath = path.join(config.root, 'public', 'images', 'logo.png');
+  let logoChecked = 0;
+  let hasLogo = false;
+  app.use((req, res, next) => {
+    if (Date.now() - logoChecked > 30000) {
+      hasLogo = fs.existsSync(logoPath);
+      logoChecked = Date.now();
+    }
+    res.locals.hasLogo = hasLogo;
+    res.locals.currentPath = req.path;
+    res.locals.title = null;
+    res.locals.flash = [];
+    res.locals.currentUser = null;
+    res.locals.csrfToken = () => '';
+    next();
+  });
+
   // --- Body parsing and sessions -------------------------------------------
   app.use(express.urlencoded({ extended: false, limit: '1mb', parameterLimit: 200 }));
   app.use(express.json({ limit: '100kb' }));
@@ -102,7 +120,6 @@ function createApp({ db, config }) {
   );
 
   app.use(loadUser(models.users));
-  app.use(csrfProtection());
 
   // One-time messages shown after a redirect ("Post approved").
   app.use((req, res, next) => {
@@ -115,20 +132,8 @@ function createApp({ db, config }) {
     next();
   });
 
-  // Logo: shown once public/images/logo.png exists, otherwise a text wordmark.
-  const logoPath = path.join(config.root, 'public', 'images', 'logo.png');
-  let logoChecked = 0;
-  let hasLogo = false;
-  app.use((req, res, next) => {
-    if (Date.now() - logoChecked > 30000) {
-      hasLogo = fs.existsSync(logoPath);
-      logoChecked = Date.now();
-    }
-    res.locals.hasLogo = hasLogo;
-    res.locals.currentPath = req.path;
-    res.locals.title = null;
-    next();
-  });
+  app.use(csrfProtection());
+
 
   // --- Routes ---------------------------------------------------------------
   const deps = { models, config, uploader, db };
