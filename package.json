@@ -12,6 +12,7 @@
     "dev": "node --watch server.js",
     "seed": "node scripts/seed.js",
     "db:reset": "node scripts/reset-db.js",
+    "sample-media": "node scripts/draw-sample-media.js",
     "test": "node --test --test-concurrency=1 test/*.test.js"
   },
   "license": "UNLICENSED",

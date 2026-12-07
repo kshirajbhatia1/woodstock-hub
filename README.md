@@ -69,6 +69,7 @@ Demo accounts are never created when `NODE_ENV=production`.
 | `npm run seed` | Create the Owner (and demo accounts) and add sample content if it hasn't been added yet. Safe to repeat. |
 | `npm run seed -- --reset-owner-password` | Set the Owner's password to `OWNER_PASSWORD` from `.env` (if you forget it) |
 | `npm run db:reset -- --yes` | **Delete** the local database and uploads and start fresh (refuses to run in production) |
+| `npm run sample-media` | Redraw the sample illustrations saved in `scripts/sample-media/` (only needed if you change the drawings) |
 | `npm test` | Run the tests (auth, roles, approval flow, privacy) |
 
 ---

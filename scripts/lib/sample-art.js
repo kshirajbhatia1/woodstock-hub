@@ -237,4 +237,28 @@ function simplePdf(title, lines) {
   return Buffer.from(pdf, 'latin1');
 }
 
-module.exports = { landscapePng, simplePdf, SCENES };
+/**
+ * The illustrations used by the sample content. They are drawn once and kept in
+ * scripts/sample-media/ (run `npm run sample-media` to redraw them), because drawing
+ * them takes almost a minute on a small free server.
+ */
+const SAMPLE_IMAGES = [
+  ...Object.keys(SCENES).map((key, i) => ({ name: `sample-${key}`, scene: key, seed: 11 + 37 * (i + 1) })),
+  { name: 'sample-morning-2', scene: 'morning', seed: 501 },
+  { name: 'sample-monsoon-2', scene: 'monsoon', seed: 733 },
+];
+const SAMPLE_MEDIA_DIR = require('path').join(__dirname, '..', 'sample-media');
+
+/** Returns the PNG bytes for a sample illustration: the saved file if present, otherwise draws it. */
+function sampleImage(name) {
+  const spec = SAMPLE_IMAGES.find((s) => s.name === name);
+  if (!spec) throw new Error(`Unknown sample image: ${name}`);
+  const file = require('path').join(SAMPLE_MEDIA_DIR, `${name}.png`);
+  try {
+    return require('fs').readFileSync(file);
+  } catch {
+    return landscapePng(SCENES[spec.scene], { seed: spec.seed });
+  }
+}
+
+module.exports = { landscapePng, simplePdf, SCENES, SAMPLE_IMAGES, SAMPLE_MEDIA_DIR, sampleImage };

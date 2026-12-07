@@ -20,7 +20,7 @@ const { createUsersModel } = require('../src/models/users');
 const { createContentModel, createSubjectsModel } = require('../src/models/content');
 const { syncPublicFiles } = require('../src/lib/uploads');
 const { SUBJECTS } = require('../src/lib/constants');
-const { landscapePng, simplePdf, SCENES } = require('./lib/sample-art');
+const { simplePdf, SCENES, sampleImage } = require('./lib/sample-art');
 
 const SAMPLE_AUTHOR_EMAIL = 'sample-content@woodstock-hub.invalid';
 
@@ -116,14 +116,11 @@ function seedSampleContent(db, config, log) {
   const content = createContentModel(db);
   const subjectId = (name) => (db.prepare('SELECT id FROM subjects WHERE name = ?').get(name) || {}).id || null;
 
-  log('…  Drawing sample illustrations (a few seconds)');
+  const image = (name) => saveFile(db, config, sampleImage(name), 'png', 'image/png', `${name}.png`, author.id);
   const art = {};
-  let seed = 11;
-  for (const [key, scene] of Object.entries(SCENES)) {
-    art[key] = saveFile(db, config, landscapePng(scene, { seed: (seed += 37) }), 'png', 'image/png', `sample-${key}.png`, author.id);
-  }
-  const art2 = saveFile(db, config, landscapePng(SCENES.morning, { seed: 501 }), 'png', 'image/png', 'sample-morning-2.png', author.id);
-  const art3 = saveFile(db, config, landscapePng(SCENES.monsoon, { seed: 733 }), 'png', 'image/png', 'sample-monsoon-2.png', author.id);
+  for (const key of Object.keys(SCENES)) art[key] = image(`sample-${key}`);
+  const art2 = image('sample-morning-2');
+  const art3 = image('sample-monsoon-2');
 
   const refillReport = saveFile(
     db, config,
