@@ -1,0 +1,33 @@
+{
+  "name": "woodstock-hub",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Woodstock Hub: student leadership, in one place. A website for the Community Engagement Department at Woodstock School, Mussoorie.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node scripts/seed.js",
+    "db:reset": "node scripts/reset-db.js",
+    "test": "node --test --test-concurrency=1 test/"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^4.22.3",
+    "express-rate-limit": "^8.7.5",
+    "express-session": "^1.19.0",
+    "helmet": "^8.3.0",
+    "multer": "^2.5.0",
+    "sanitize-html": "^2.18.2"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  }
+}

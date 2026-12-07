@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.local
+data/*
+!data/.gitkeep
+uploads/*
+!uploads/.gitkeep
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.DS_Store
+npm-debug.log*
+coverage/
