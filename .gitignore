@@ -12,3 +12,4 @@ uploads/*
 .DS_Store
 npm-debug.log*
 coverage/
+.claude/

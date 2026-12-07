@@ -51,7 +51,8 @@ function loadConfig(env = process.env) {
     isProd,
     isTest,
     port,
-    siteUrl: (env.SITE_URL || `http://localhost:${port}`).replace(/\/+$/, ''),
+    // RENDER_EXTERNAL_URL is set automatically on Render web services.
+    siteUrl: (env.SITE_URL || env.RENDER_EXTERNAL_URL || `http://localhost:${port}`).replace(/\/+$/, ''),
     siteName: 'The Woodstock Hub',
     dbPath: resolvePath(env.DB_PATH, './data/hub.db'),
     uploadDir: resolvePath(env.UPLOAD_DIR, './uploads'),

@@ -175,7 +175,18 @@ UPLOAD_DIR=/data/uploads              # on the persistent disk
 
 With `NODE_ENV=production` the app sends secure cookies and HSTS, so serve it over **HTTPS**.
 
-### Option A: Render, Railway or Fly.io
+### Free demo on Render (data resets)
+
+`render.yaml` describes a free Render web service in Singapore. In Render, choose
+**New → Blueprint**, pick this repository, and apply it. Render generates `SESSION_SECRET` and
+`OWNER_PASSWORD` for you: find the password under the service's **Environment** tab and sign in
+as `owner@example.com` (change `OWNER_EMAIL` there if you like).
+
+Free services have **no persistent disk** and sleep after 15 idle minutes. The database and
+uploads are wiped on every restart, redeploy or sleep; the Owner and the sample content are
+recreated on each start. Good for showing the site, not for real submissions.
+
+### Option A: Render, Railway or Fly.io (keeps data)
 
 1. Push this repository to GitHub (the `.gitignore` already keeps out `.env`, the database
    and uploads).

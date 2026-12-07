@@ -1,0 +1,32 @@
+# Render Blueprint: a free demo of The Woodstock Hub.
+#
+# Free web services have no persistent disk, so the SQLite database and uploads
+# reset whenever the service restarts, redeploys or sleeps (after 15 idle minutes).
+# The Owner account and the sample content are recreated on every start.
+# For a site that keeps its data, use a paid plan with a disk (see README).
+services:
+  - type: web
+    name: woodstock-hub
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SAMPLE_CONTENT
+        value: "true"
+      - key: OWNER_NAME
+        value: Site Owner
+      - key: OWNER_EMAIL
+        value: owner@example.com
+      # Render creates random values for these; read them on the service's Environment tab.
+      - key: OWNER_PASSWORD
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true
