@@ -1,0 +1,101 @@
+<%
+const showMedia = !!item.consent;
+const embed = showMedia ? videoEmbed(item.link_url) : null;
+const isMp4 = item.file && /\.mp4$/.test(item.file);
+const isPdf = item.file && /\.pdf$/.test(item.file);
+const isImage = item.file && /\.(jpg|png|webp|gif)$/.test(item.file);
+%>
+<%- include('../partials/head', { description: item.description }) %>
+<%- include('../partials/header') %>
+<main id="main">
+  <div class="container">
+    <header class="article-header">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/evidence">Evidence library</a> <span aria-hidden="true">/</span>
+        <a href="/evidence?type=<%= item.type %>"><%= C.EVIDENCE_TYPES[item.type].plural %></a>
+      </nav>
+      <p class="card-meta">
+        <span class="pill pill-type"><%= typeLabel(item.type) %></span>
+        <span class="pill pill-<%= item.hub %>"><%= hubLabel(item.hub) %></span>
+        <% if (item.service_category) { %><span class="pill"><%= categoryLabel(item.service_category) %></span><% } %>
+      </p>
+      <h1><%= item.title %></h1>
+    </header>
+
+    <div class="evidence-layout">
+      <div>
+        <% if (!showMedia && (item.file || item.link_url)) { %>
+          <div class="notice"><%- include('../partials/icon', { name: 'shield' }) %><p>The attached <%= typeLabel(item.type).toLowerCase() %> is hidden until consent from the students involved has been recorded.</p></div>
+        <% } %>
+
+        <% if (showMedia && isImage) { %>
+          <figure class="evidence-media"><img src="/uploads/<%= item.file %>" alt="<%= item.file_alt || '' %>"></figure>
+        <% } %>
+        <% if (showMedia && isMp4) { %>
+          <div class="evidence-media video-frame"><video src="/uploads/<%= item.file %>" controls preload="metadata"></video></div>
+        <% } %>
+        <% if (embed) { %>
+          <div class="evidence-media video-frame">
+            <iframe src="<%= embed %>" title="Video: <%= item.title %>" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          </div>
+        <% } %>
+        <% if (showMedia && isPdf) { %>
+          <a class="file-download" href="/uploads/<%= item.file %>" target="_blank" rel="noopener">
+            <%- include('../partials/icon', { name: 'report' }) %>
+            <span><strong>Open the report</strong><span class="small muted"><%= fileInfo ? fileInfo.original_name : 'PDF' %><% if (fileInfo) { %> · PDF · <%= fileSize(fileInfo.size) %><% } %></span></span>
+          </a>
+        <% } %>
+        <% if (showMedia && item.link_url && !embed) { %>
+          <a class="file-download" href="<%= item.link_url %>" target="_blank" rel="noopener noreferrer nofollow">
+            <%- include('../partials/icon', { name: 'link' }) %>
+            <span><strong>Open the linked <%= typeLabel(item.type).toLowerCase() %></strong><span class="small muted"><%= hostOf(item.link_url) %> (opens in a new tab)</span></span>
+          </a>
+        <% } %>
+
+        <% if (item.description) { %>
+          <div class="prose"><p><%= item.description %></p></div>
+        <% } %>
+
+        <% if (item.reflection) { %>
+          <section aria-labelledby="reflection-title">
+            <h2 id="reflection-title">Reflection</h2>
+            <div class="reflection"><%= item.reflection %></div>
+          </section>
+        <% } %>
+      </div>
+
+      <aside>
+        <div class="panel">
+          <h2>About this item</h2>
+          <dl class="facts">
+            <div><dt>Student</dt><dd><%= studentName(item) %><% if (studentGrade(item)) { %>, <%= studentGrade(item) %><% } %></dd></div>
+            <% if (item.event_date) { %><div><dt>Date of activity</dt><dd><time datetime="<%= item.event_date %>"><%= formatDate(item.event_date) %></time></dd></div><% } %>
+            <div><dt>Hub</dt><dd><a href="<%= C.HUBS[item.hub].path %>"><%= hubLabel(item.hub) %></a></dd></div>
+            <% if (item.subject_name) { %><div><dt>Subject</dt><dd><%= item.subject_name %></dd></div><% } %>
+            <div><dt>Added</dt><dd><time datetime="<%= isoDate(item.published_at) %>"><%= formatDate(item.published_at) %></time></dd></div>
+          </dl>
+        </div>
+        <% if (item.tags.length) { %>
+          <div class="panel">
+            <h2>Tags</h2>
+            <ul class="tag-list">
+              <% item.tags.forEach(function (t) { %><li><a class="tag" href="/evidence?tag=<%= t.slug %>"><%= t.name %></a></li><% }) %>
+            </ul>
+          </div>
+        <% } %>
+      </aside>
+    </div>
+  </div>
+
+  <% if (related.length) { %>
+    <section class="section" aria-labelledby="related-title">
+      <div class="container">
+        <h2 id="related-title">More evidence</h2>
+        <div class="card-grid cols-4">
+          <% related.forEach(function (r) { %><%- include('../partials/card', { item: r }) %><% }) %>
+        </div>
+      </div>
+    </section>
+  <% } %>
+</main>
+<%- include('../partials/footer') %>

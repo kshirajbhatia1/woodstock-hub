@@ -1,0 +1,52 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<main id="main">
+  <%- include('../partials/page-banner', { eyebrow: 'The Woodstock Hub', heading: 'Evidence library', intro: 'Photos, reports, videos and reflections that document student service and projects.' }) %>
+  <section class="section-tight">
+    <div class="container">
+      <div class="filter-bar">
+        <nav class="chips" aria-label="Filter evidence by type">
+          <% [['', 'All'], ['photo', 'Photos'], ['report', 'Reports'], ['video', 'Videos'], ['reflection', 'Reflections']].forEach(function (chip) { %>
+            <a class="chip" href="/evidence<%= query({ type: chip[0], hub: filters.hub, q: filters.q, tag: filters.tag }) %>"<% if (filters.type === chip[0]) { %> aria-current="true"<% } %>><%= chip[1] %></a>
+          <% }) %>
+        </nav>
+        <form class="search-form" role="search" action="/evidence" method="get">
+          <label class="visually-hidden" for="evidence-search">Search evidence</label>
+          <input id="evidence-search" type="search" name="q" value="<%= filters.q %>" placeholder="Search evidence" maxlength="100">
+          <% ['type', 'hub', 'tag'].forEach(function (k) { if (filters[k]) { %><input type="hidden" name="<%= k %>" value="<%= filters[k] %>"><% } }) %>
+          <button class="btn btn-sm" type="submit">Search</button>
+        </form>
+      </div>
+
+      <% if (filters.q || tag || filters.hub) { %>
+        <div class="active-filters">
+          <% if (filters.q) { %><span>Results for “<strong><%= filters.q %></strong>”</span><% } %>
+          <% if (filters.hub) { %><span>In <span class="pill pill-<%= filters.hub %>"><%= hubLabel(filters.hub) %></span></span><% } %>
+          <% if (tag) { %><span>Tagged <span class="tag"><%= tag.name %></span></span><% } %>
+          <a href="/evidence<%= query({ type: filters.type }) %>">Clear</a>
+        </div>
+      <% } %>
+
+      <p class="results-count" aria-live="polite"><%= total %> <%= total === 1 ? 'item' : 'items' %></p>
+
+      <% if (items.length) { %>
+        <div class="card-grid cols-4">
+          <% items.forEach(function (item) { %><%- include('../partials/card', { item: item }) %><% }) %>
+        </div>
+        <%- include('../partials/pagination', { pager: pager, base: '/evidence', params: filters }) %>
+      <% } else { %>
+        <%- include('../partials/empty', { heading: 'No evidence found', message: 'Try a different type, search or tag.', link: { href: '/evidence', label: 'Show everything' } }) %>
+      <% } %>
+
+      <% if (popularTags.length) { %>
+        <section class="section-tight" aria-labelledby="etags-title">
+          <h2 id="etags-title">Browse by tag</h2>
+          <ul class="tag-list">
+            <% popularTags.forEach(function (t) { %><li><a class="tag" href="/evidence<%= query({ tag: t.slug }) %>"><%= t.name %></a></li><% }) %>
+          </ul>
+        </section>
+      <% } %>
+    </div>
+  </section>
+</main>
+<%- include('../partials/footer') %>

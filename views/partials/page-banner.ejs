@@ -1,0 +1,14 @@
+<section class="page-banner">
+  <div class="container">
+    <% if (locals.crumbs) { %>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <% crumbs.forEach(function (c, i) { %><a href="<%= c.href %>"><%= c.label %></a> <span aria-hidden="true">/</span> <% }) %>
+      </nav>
+    <% } %>
+    <% if (locals.eyebrow) { %><p class="eyebrow"><%= eyebrow %></p><% } %>
+    <h1><%= heading %></h1>
+    <% if (locals.intro) { %><p class="lead"><%= intro %></p><% } %>
+  </div>
+  <%- include('banner-art') %>
+</section>
+<div class="page-banner-foot" aria-hidden="true"></div>

@@ -1,0 +1,67 @@
+<%
+const coverSrc = publicImage(post);
+const name = studentName(post);
+const grade = studentGrade(post);
+const imagesHidden = !post.consent && (post.cover_image || /<img\b/i.test(post.body_html));
+%>
+<%- include('../partials/head', { description: post.excerpt }) %>
+<%- include('../partials/header') %>
+<main id="main">
+  <article>
+    <header class="article-header">
+      <div class="narrow">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/blog">Blog</a> <span aria-hidden="true">/</span>
+          <a href="<%= C.HUBS[post.hub].path %>"><%= hubLabel(post.hub) %></a>
+        </nav>
+        <p class="card-meta">
+          <span class="pill pill-<%= post.hub %>"><%= hubLabel(post.hub) %></span>
+          <% if (post.service_category) { %><span class="pill"><%= categoryLabel(post.service_category) %></span><% } %>
+          <% if (post.subject_name) { %><a class="pill" href="/thought-leadership?subject=<%= post.subject_slug %>"><%= post.subject_name %></a><% } %>
+        </p>
+        <h1><%= post.title %></h1>
+        <% if (post.excerpt) { %><p class="lead"><%= post.excerpt %></p><% } %>
+        <div class="article-meta">
+          <span class="author-chip">
+            <span class="avatar<%= post.consent ? '' : ' anon' %>" aria-hidden="true"><%= post.consent ? name.charAt(0) : '★' %></span>
+            <span><strong><%= name %></strong><% if (grade) { %><br><span class="small"><%= grade %></span><% } %></span>
+          </span>
+          <span>Published <time datetime="<%= isoDate(post.published_at) %>"><%= formatDate(post.published_at) %></time></span>
+        </div>
+      </div>
+    </header>
+
+    <div class="narrow">
+      <% if (coverSrc) { %>
+        <figure class="article-cover"><img src="<%= coverSrc %>" alt="<%= post.cover_alt || '' %>"></figure>
+      <% } %>
+      <% if (imagesHidden) { %>
+        <div class="notice"><%- include('../partials/icon', { name: 'shield' }) %><p>Photos in this post are hidden because consent for them has not been recorded yet.</p></div>
+      <% } %>
+      <div class="prose">
+        <%- renderRichText(post.body_html, { allowImages: !!post.consent }) %>
+      </div>
+
+      <footer class="article-footer">
+        <% if (post.tags.length) { %>
+          <h2 class="visually-hidden">Tags</h2>
+          <ul class="tag-list">
+            <% post.tags.forEach(function (t) { %><li><a class="tag" href="/blog?tag=<%= t.slug %>"><%= t.name %></a></li><% }) %>
+          </ul>
+        <% } %>
+      </footer>
+    </div>
+  </article>
+
+  <% if (related.length) { %>
+    <section class="section" aria-labelledby="related-title">
+      <div class="container">
+        <h2 id="related-title">More from <%= hubLabel(post.hub) %></h2>
+        <div class="card-grid">
+          <% related.forEach(function (item) { %><%- include('../partials/card', { item: item }) %><% }) %>
+        </div>
+      </div>
+    </section>
+  <% } %>
+</main>
+<%- include('../partials/footer') %>

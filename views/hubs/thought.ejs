@@ -1,0 +1,42 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<main id="main">
+  <%- include('../partials/page-banner', { eyebrow: 'Hub 1', heading: 'Thought Leadership', intro: 'Student articles that start in the classroom and carry an idea out into the world. Each one is linked to an academic subject.' }) %>
+  <section class="section-tight">
+    <div class="container">
+      <% if (subjectsWithArticles.length) { %>
+        <div class="filter-bar">
+          <nav class="chips" aria-label="Filter articles by subject">
+            <a class="chip" href="/thought-leadership"<% if (!subject) { %> aria-current="true"<% } %>>All subjects</a>
+            <% subjectsWithArticles.forEach(function (s) { %>
+              <a class="chip" href="/thought-leadership?subject=<%= s.slug %>"<% if (subject && subject.id === s.id) { %> aria-current="true"<% } %>><%= s.name %> <span class="count">(<%= s.n %>)</span></a>
+            <% }) %>
+          </nav>
+        </div>
+      <% } %>
+
+      <div class="section-head">
+        <h2><%= subject ? `Articles in ${subject.name}` : 'Articles' %></h2>
+        <a class="btn btn-outline btn-sm" href="/blog?hub=thought">See all in the blog <span aria-hidden="true">→</span></a>
+      </div>
+      <% if (articles.items.length) { %>
+        <div class="card-grid">
+          <% articles.items.forEach(function (item) { %><%- include('../partials/card', { item: item }) %><% }) %>
+        </div>
+      <% } else { %>
+        <%- include('../partials/empty', { heading: 'No articles yet', message: subject ? 'No published articles in this subject yet.' : 'Articles will appear here once they are approved.' }) %>
+      <% } %>
+
+      <% if (evidence.items.length) { %>
+        <div class="section-head section-tight">
+          <h2>Related evidence</h2>
+          <a class="btn btn-outline btn-sm" href="/evidence?hub=thought">See all <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="card-grid cols-4">
+          <% evidence.items.forEach(function (item) { %><%- include('../partials/card', { item: item }) %><% }) %>
+        </div>
+      <% } %>
+    </div>
+  </section>
+</main>
+<%- include('../partials/footer') %>

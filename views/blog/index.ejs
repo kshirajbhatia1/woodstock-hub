@@ -1,0 +1,52 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<main id="main">
+  <%- include('../partials/page-banner', { eyebrow: 'The Woodstock Hub', heading: 'Blog', intro: 'Articles, pitches and project write-ups from students across the three hubs.' }) %>
+  <section class="section-tight">
+    <div class="container">
+      <div class="filter-bar">
+        <nav class="chips" aria-label="Filter posts by hub">
+          <% [['', 'All'], ['thought', 'Thought Leadership'], ['service', 'Service'], ['innovation', 'Innovation']].forEach(function (chip) { %>
+            <a class="chip" href="/blog<%= query({ hub: chip[0], q: filters.q, tag: filters.tag }) %>"<% if (filters.hub === chip[0]) { %> aria-current="true"<% } %>><%= chip[1] %></a>
+          <% }) %>
+        </nav>
+        <form class="search-form" role="search" action="/blog" method="get">
+          <label class="visually-hidden" for="blog-search">Search posts</label>
+          <input id="blog-search" type="search" name="q" value="<%= filters.q %>" placeholder="Search posts" maxlength="100">
+          <% if (filters.hub) { %><input type="hidden" name="hub" value="<%= filters.hub %>"><% } %>
+          <% if (filters.tag) { %><input type="hidden" name="tag" value="<%= filters.tag %>"><% } %>
+          <button class="btn btn-sm" type="submit">Search</button>
+        </form>
+      </div>
+
+      <% if (filters.q || tag) { %>
+        <div class="active-filters">
+          <% if (filters.q) { %><span>Results for “<strong><%= filters.q %></strong>”</span><% } %>
+          <% if (tag) { %><span>Tagged <span class="tag"><%= tag.name %></span></span><% } %>
+          <a href="/blog<%= query({ hub: filters.hub }) %>">Clear</a>
+        </div>
+      <% } %>
+
+      <p class="results-count" aria-live="polite"><%= total %> <%= total === 1 ? 'post' : 'posts' %></p>
+
+      <% if (items.length) { %>
+        <div class="card-grid">
+          <% items.forEach(function (item) { %><%- include('../partials/card', { item: item }) %><% }) %>
+        </div>
+        <%- include('../partials/pagination', { pager: pager, base: '/blog', params: filters }) %>
+      <% } else { %>
+        <%- include('../partials/empty', { heading: 'No posts found', message: 'Try a different search or filter.', link: { href: '/blog', label: 'Show all posts' } }) %>
+      <% } %>
+
+      <% if (popularTags.length) { %>
+        <section class="section-tight" aria-labelledby="tags-title">
+          <h2 id="tags-title" class="h3">Browse by tag</h2>
+          <ul class="tag-list">
+            <% popularTags.forEach(function (t) { %><li><a class="tag" href="/blog<%= query({ tag: t.slug }) %>"><%= t.name %></a></li><% }) %>
+          </ul>
+        </section>
+      <% } %>
+    </div>
+  </section>
+</main>
+<%- include('../partials/footer') %>

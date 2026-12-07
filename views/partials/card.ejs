@@ -1,0 +1,18 @@
+<% const kind = item.kind || 'post'; %>
+<article class="card">
+  <%- include('card-media', { item: item }) %>
+  <div class="card-body">
+    <p class="card-meta">
+      <span class="pill pill-<%= item.hub %>"><%= hubLabel(item.hub) %></span>
+      <% if (kind === 'evidence') { %><span class="pill pill-type"><%= typeLabel(item.type) %></span><% } %>
+      <% if (item.service_category) { %><span class="pill"><%= categoryLabel(item.service_category) %></span><% } %>
+      <% if (kind === 'post' && item.subject_name) { %><span class="pill"><%= item.subject_name %></span><% } %>
+    </p>
+    <h3 class="card-title"><a href="<%= itemUrl(item) %>"><%= item.title %></a></h3>
+    <p class="card-excerpt"><%= excerptOf(item, 150) %></p>
+    <p class="card-byline">
+      <%= studentName(item) %><% if (studentGrade(item)) { %>, <%= studentGrade(item) %><% } %>
+      · <time datetime="<%= isoDate(item.published_at) %>"><%= formatShortDate(item.published_at) %></time>
+    </p>
+  </div>
+</article>

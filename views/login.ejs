@@ -1,0 +1,25 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="main" class="auth-wrap">
+  <div class="auth-card">
+    <p class="eyebrow">Team area</p>
+    <h1>Sign in</h1>
+    <p class="muted">For students and staff who contribute to or manage The Woodstock Hub.</p>
+    <% if (error) { %><div class="notice notice-danger" role="alert"><p><%= error %></p></div><% } %>
+    <form method="post" action="/login" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+      <input type="hidden" name="next" value="<%= next %>">
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="username" required value="<%= email %>" maxlength="254">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
+      </div>
+      <button class="btn btn-block" type="submit">Sign in</button>
+    </form>
+    <p class="small muted">New contributors join with an invite link from an admin. Forgotten your password? Ask an admin or the site owner to help.</p>
+  </div>
+</main>
+<%- include('partials/footer') %>

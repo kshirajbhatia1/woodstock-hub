@@ -1,0 +1,16 @@
+<% if (flash && flash.length) { %>
+  <div class="flash-stack" role="status">
+    <% flash.forEach(function (f) { %>
+      <div class="flash flash-<%= f.type %>">
+        <%= f.msg %>
+        <% if (f.link) { %>
+          <div class="invite-link">
+            <label class="visually-hidden" for="invite-link-<%= f.link.length %>">Invite link</label>
+            <input id="invite-link-<%= f.link.length %>" type="text" value="<%= f.link %>" readonly data-select-on-focus>
+            <button class="btn btn-sm" type="button" data-copy="#invite-link-<%= f.link.length %>">Copy link</button>
+          </div>
+        <% } %>
+      </div>
+    <% }) %>
+  </div>
+<% } %>

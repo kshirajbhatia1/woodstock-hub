@@ -1,0 +1,7 @@
+<% if (pager.pages > 1) { %>
+  <nav class="pagination" aria-label="Pages">
+    <% if (pager.prev) { %><a class="btn btn-outline btn-sm" href="<%= base %><%= query(Object.assign({}, params, { page: pager.prev })) %>" rel="prev">← Newer</a><% } %>
+    <span class="page-status">Page <%= pager.page %> of <%= pager.pages %></span>
+    <% if (pager.next) { %><a class="btn btn-outline btn-sm" href="<%= base %><%= query(Object.assign({}, params, { page: pager.next })) %>" rel="next">Older →</a><% } %>
+  </nav>
+<% } %>

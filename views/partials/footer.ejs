@@ -1,0 +1,49 @@
+<footer class="site-footer">
+  <svg class="footer-ridge" viewBox="0 0 1600 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 40V26l70-8 60 9 90-17 80 12 70-10 60 7 90-14 80 13 70-6 80 10 90-15 70 9 60-5 90 13 80-16 70 10 80-7 60 9 90-12 80 8 50-4v32z"/></svg>
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/">
+        <% if (hasLogo) { %>
+          <img class="brand-logo" src="/images/logo.png" alt="Woodstock School logo" width="44" height="44">
+        <% } else { %>
+          <span class="brand-mark"><%- include('brand-mark') %></span>
+        <% } %>
+        <span class="brand-text">
+          <span class="brand-name">The Woodstock Hub</span>
+          <span class="brand-sub">Community Engagement Department</span>
+        </span>
+      </a>
+      <p>Student leadership, in one place: thought leadership, service and innovation from Woodstock School, Mussoorie.</p>
+    </div>
+    <nav aria-labelledby="footer-hubs">
+      <h2 id="footer-hubs">Hubs</h2>
+      <ul>
+        <li><a href="/thought-leadership">Thought Leadership</a></li>
+        <li><a href="/service-hub">Service Hub</a></li>
+        <li><a href="/innovation-hub">Innovation Hub</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="footer-explore">
+      <h2 id="footer-explore">Explore</h2>
+      <ul>
+        <li><a href="/blog">Blog</a></li>
+        <li><a href="/evidence">Evidence library</a></li>
+        <li><a href="/about">About &amp; Team</a></li>
+      </ul>
+    </nav>
+    <div>
+      <h2>Contribute</h2>
+      <p class="small">Students share work through the department. Every submission is reviewed before it goes live.</p>
+      <ul>
+        <li><a href="/about#contribute">How to contribute</a></li>
+        <li><a href="<%= currentUser ? '/admin' : '/login' %>"><%= currentUser ? 'Your dashboard' : 'Team sign in' %></a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <p>© <%= new Date().getFullYear() %> Community Engagement Department, Woodstock School, Mussoorie.</p>
+    <p>Student names and photos appear only with recorded consent.</p>
+  </div>
+</footer>
+</body>
+</html>

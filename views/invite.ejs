@@ -1,0 +1,37 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="main" class="auth-wrap">
+  <div class="auth-card">
+    <% if (!invite) { %>
+      <h1>Invite not valid</h1>
+      <p>This invite link has expired, has already been used, or was cancelled. Ask the person who invited you for a new link.</p>
+      <a class="btn" href="/">Go to the home page</a>
+    <% } else { %>
+      <p class="eyebrow">You’re invited</p>
+      <h1>Join The Woodstock Hub</h1>
+      <p>You’ve been invited as <strong><%= roleLabel.toLowerCase() %></strong> with the email <strong><%= invite.email %></strong>. Choose your name and a password to finish.</p>
+      <% if (errors.form) { %><div class="notice notice-danger" role="alert"><p><%= errors.form %></p></div><% } %>
+      <form method="post" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+        <div class="field<%= errors.name ? ' has-error' : '' %>">
+          <label for="name">Your name</label>
+          <input id="name" name="name" type="text" autocomplete="name" required maxlength="80" value="<%= values.name %>"<% if (errors.name) { %> aria-describedby="name-error" aria-invalid="true"<% } %>>
+          <% if (errors.name) { %><p class="field-error" id="name-error"><%= errors.name %></p><% } %>
+        </div>
+        <div class="field<%= errors.password ? ' has-error' : '' %>">
+          <label for="password">Password</label>
+          <span class="hint" id="pw-hint">At least 10 characters. A short sentence works well.</span>
+          <input id="password" name="password" type="password" autocomplete="new-password" required maxlength="200" aria-describedby="pw-hint<%= errors.password ? ' password-error' : '' %>"<% if (errors.password) { %> aria-invalid="true"<% } %>>
+          <% if (errors.password) { %><p class="field-error" id="password-error"><%= errors.password %></p><% } %>
+        </div>
+        <div class="field<%= errors.password_confirm ? ' has-error' : '' %>">
+          <label for="password_confirm">Type the password again</label>
+          <input id="password_confirm" name="password_confirm" type="password" autocomplete="new-password" required maxlength="200"<% if (errors.password_confirm) { %> aria-describedby="pc-error" aria-invalid="true"<% } %>>
+          <% if (errors.password_confirm) { %><p class="field-error" id="pc-error"><%= errors.password_confirm %></p><% } %>
+        </div>
+        <button class="btn btn-block" type="submit">Create my account</button>
+      </form>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/footer') %>

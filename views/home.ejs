@@ -1,0 +1,94 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container">
+      <div class="hero-content">
+        <p class="eyebrow">Community Engagement · Woodstock School, Mussoorie</p>
+        <h1 id="hero-title">The Woodstock Hub</h1>
+        <p class="hero-tagline">Student leadership, in one place.</p>
+        <p class="hero-text">Ideas, service and inventions from students on the ridge, written, built and shared by the people doing the work.</p>
+        <div class="hero-actions">
+          <a class="btn" href="/blog">Read the blog</a>
+          <a class="btn btn-outline" href="/evidence">Browse the evidence</a>
+        </div>
+      </div>
+    </div>
+    <%- include('partials/hero-art') %>
+  </section>
+  <div class="hero-foot" aria-hidden="true"></div>
+
+  <section class="section" aria-labelledby="hubs-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Three hubs, one home</p>
+          <h2 id="hubs-title">Where student leadership lives</h2>
+        </div>
+      </div>
+      <div class="hub-grid">
+        <% [
+          { key: 'thought', title: 'Thought Leadership', href: '/thought-leadership', text: 'Student articles that take an idea from class (economics, biology, literature and more) and test it against the world around us.' },
+          { key: 'service', title: 'Service Hub', href: '/service-hub', text: 'Pitches, ideas and actual products: curriculum-linked service that goes beyond CAS, from first sketch to finished project.' },
+          { key: 'innovation', title: 'Innovation Hub', href: '/innovation-hub', text: 'Visual, student-led projects and prototypes. See what students are designing, testing and building.' },
+        ].forEach(function (hub) { %>
+          <article class="hub-card hub-<%= hub.key %>">
+            <span class="hub-icon"><%- include('partials/icon', { name: hub.key }) %></span>
+            <h3><a href="<%= hub.href %>"><%= hub.title %></a></h3>
+            <p><%= hub.text %></p>
+            <p class="hub-more"><span><%= counts[hub.key] || 0 %> published <%= (counts[hub.key] || 0) === 1 ? 'piece' : 'pieces' %></span><span aria-hidden="true">→</span></p>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="section pt-0" aria-labelledby="latest-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">From the blog</p>
+          <h2 id="latest-title">Latest posts</h2>
+        </div>
+        <a class="btn btn-outline btn-sm" href="/blog">All posts <span aria-hidden="true">→</span></a>
+      </div>
+      <% if (latest.length) { %>
+        <div class="card-grid">
+          <% latest.forEach(function (item) { %><%- include('partials/card', { item: item }) %><% }) %>
+        </div>
+      <% } else { %>
+        <%- include('partials/empty', { heading: 'No posts yet', message: 'The first student posts will appear here once they are approved.' }) %>
+      <% } %>
+    </div>
+  </section>
+
+  <% if (evidence.length) { %>
+  <section class="section-tight" aria-labelledby="evidence-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Evidence library</p>
+          <h2 id="evidence-title">Recent evidence</h2>
+        </div>
+        <a class="btn btn-outline btn-sm" href="/evidence">Open the library <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="card-grid cols-4">
+        <% evidence.forEach(function (item) { %><%- include('partials/card', { item: item }) %><% }) %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <section class="section">
+    <div class="container">
+      <div class="cta-band">
+        <div>
+          <h2>Have something worth sharing?</h2>
+          <p>Students submit articles, service pitches and project evidence through the department. An admin reviews everything before it goes live.</p>
+        </div>
+        <a class="btn btn-gold" href="/about#contribute">How to contribute</a>
+      </div>
+    </div>
+  </section>
+</main>
+<%- include('partials/footer') %>

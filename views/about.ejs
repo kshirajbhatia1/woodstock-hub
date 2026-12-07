@@ -1,0 +1,74 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="main">
+  <%- include('partials/page-banner', { eyebrow: 'About', heading: 'About & Team', intro: 'The Woodstock Hub is run by students with the Community Engagement Department at Woodstock School, Mussoorie.' }) %>
+
+  <section class="section">
+    <div class="container split">
+      <div>
+        <h2>The department</h2>
+        <p>The Community Engagement Department connects Woodstock students with the communities around the school: in Landour, Mussoorie and the villages of the valley below. It supports service learning across the curriculum, helps students turn classroom ideas into action, and keeps a record of what that work achieves.</p>
+        <p>The Woodstock Hub started as a student CAS project and a proof of concept: one place where student leadership is visible, where good practice can be shared, and where the next group of students can build on what the last group learned.</p>
+        <h3>What the Hub is for</h3>
+        <ul class="values-list">
+          <li><%- include('partials/icon', { name: 'check' }) %><span><strong>Showcase student leadership</strong>: ideas, service and innovation, written and led by students.</span></li>
+          <li><%- include('partials/icon', { name: 'check' }) %><span><strong>Share best practice</strong>: what worked, what didn’t, and what to try next.</span></li>
+          <li><%- include('partials/icon', { name: 'check' }) %><span><strong>Keep the evidence</strong>: a library of photos, reports, videos and reflections.</span></li>
+        </ul>
+      </div>
+      <aside class="panel">
+        <h2>Privacy and approval</h2>
+        <ul class="values-list">
+          <li><%- include('partials/icon', { name: 'shield' }) %><span>Nothing is published until an admin or the department sponsor approves it.</span></li>
+          <li><%- include('partials/icon', { name: 'shield' }) %><span>A student’s name or photo appears only when consent is recorded on that item. Otherwise the work is credited to “A Woodstock student”.</span></li>
+          <li><%- include('partials/icon', { name: 'shield' }) %><span>Drafts, pending work and files without consent are visible only to the signed-in team.</span></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section pt-0" aria-labelledby="team-title">
+    <div class="container">
+      <h2 id="team-title">The team</h2>
+      <% if (team.length) { %>
+        <div class="team-grid">
+          <% team.forEach(function (m) { %>
+            <article class="team-card">
+              <span class="avatar" aria-hidden="true"><%= m.name.charAt(0) %></span>
+              <h3><%= m.name %></h3>
+              <p class="role"><%= ROLE_LABELS[m.role] %><% if (m.grade) { %> · <%= m.grade %><% } %></p>
+              <% if (m.bio) { %><p><%= m.bio %></p><% } %>
+            </article>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <p class="muted">Team members appear here when they choose to be listed in their account settings.</p>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="section pt-0" id="contribute" aria-labelledby="contribute-title">
+    <div class="container split">
+      <div>
+        <h2 id="contribute-title">How to contribute</h2>
+        <ol class="steps">
+          <li><strong>Talk to the department</strong>Bring your article idea, service pitch or project to a Hub admin or the Community Engagement office.</li>
+          <li><strong>Get a contributor account</strong>An admin sends you a one-time invite link. Open it and choose a password.</li>
+          <li><strong>Write and submit</strong>Draft your post or upload your evidence, add tags and a reflection, then submit it for approval.</li>
+          <li><strong>Review and publish</strong>An admin or the department sponsor reviews it, checks consent, and publishes it or sends it back with notes.</li>
+        </ol>
+      </div>
+      <aside class="panel">
+        <h2>Roles</h2>
+        <dl class="facts">
+          <div><dt>Contributor</dt><dd>Submits posts and evidence. Work stays pending until it is approved.</dd></div>
+          <div><dt>Admin</dt><dd>Writes, edits and approves content, and invites contributors.</dd></div>
+          <div><dt>Department sponsor</dt><dd>A staff member who can review and approve everything.</dd></div>
+          <div><dt>Owner</dt><dd>Runs the site and manages admins.</dd></div>
+        </dl>
+        <p class="small muted">Already have an account? <a href="/login">Sign in</a>.</p>
+      </aside>
+    </div>
+  </section>
+</main>
+<%- include('partials/footer') %>

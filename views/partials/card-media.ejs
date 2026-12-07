@@ -1,0 +1,18 @@
+<%
+const img = publicImage(item);
+const kind = item.kind || 'post';
+const phHub = item.hub || 'general';
+const badge = kind === 'evidence' ? item.type : null;
+const withheld = !item.consent && ((kind === 'post' && item.cover_image) || (kind === 'evidence' && item.file));
+%>
+<a class="card-media" href="<%= itemUrl(item) %>" tabindex="-1" aria-hidden="true">
+  <% if (img) { %>
+    <img src="<%= img %>" alt="" loading="lazy" decoding="async">
+  <% } else { %>
+    <div class="ph ph-<%= phHub %>">
+      <%- include('placeholder-art') %>
+      <% if (badge && badge !== 'photo') { %><span class="ph-badge"><%- include('icon', { name: badge }) %></span><% } %>
+      <% if (withheld) { %><span class="ph-note">Image hidden until consent is recorded</span><% } %>
+    </div>
+  <% } %>
+</a>

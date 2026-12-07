@@ -1,0 +1,42 @@
+<%
+const navItems = [
+  { href: '/blog', label: 'Blog' },
+  { href: '/evidence', label: 'Evidence' },
+  { href: '/thought-leadership', label: 'Thought Leadership' },
+  { href: '/service-hub', label: 'Service Hub' },
+  { href: '/innovation-hub', label: 'Innovation Hub' },
+  { href: '/about', label: 'About & Team' },
+];
+const isCurrent = (href) => currentPath === href || currentPath.startsWith(href + '/');
+%>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/">
+      <% if (hasLogo) { %>
+        <img class="brand-logo" src="/images/logo.png" alt="Woodstock School logo" width="44" height="44">
+      <% } else { %>
+        <span class="brand-mark"><%- include('brand-mark') %></span>
+      <% } %>
+      <span class="brand-text">
+        <span class="brand-name">The Woodstock Hub</span>
+        <span class="brand-sub">Woodstock School · Community Engagement</span>
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="nav-toggle-bars" aria-hidden="true"></span>
+      <span class="visually-hidden">Menu</span>
+    </button>
+    <nav id="site-nav" class="site-nav" aria-label="Main">
+      <ul>
+        <% navItems.forEach(function (item) { %>
+          <li><a href="<%= item.href %>"<% if (isCurrent(item.href)) { %> aria-current="page"<% } %>><%= item.label %></a></li>
+        <% }) %>
+      </ul>
+      <% if (currentUser) { %>
+        <a class="btn btn-gold btn-sm" href="/admin">Dashboard</a>
+      <% } else { %>
+        <a class="nav-signin" href="/login">Sign in</a>
+      <% } %>
+    </nav>
+  </div>
+</header>

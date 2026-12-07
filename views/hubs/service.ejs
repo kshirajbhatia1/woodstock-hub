@@ -1,0 +1,50 @@
+<%
+const intros = {
+  pitch: 'A problem worth solving and a proposal for how students could help. Pitches look for support and partners.',
+  idea: 'Early thinking, still taking shape. Ideas are open for feedback from students, staff and the community.',
+  product: 'Projects that shipped: the actual things students made, ran or delivered, with evidence of what happened.',
+};
+%>
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<main id="main">
+  <%- include('../partials/page-banner', { eyebrow: 'Hub 2', heading: 'Service Hub', intro: 'Curriculum-linked service that goes beyond CAS, from the first pitch to the finished product.' }) %>
+  <section class="section-tight">
+    <div class="container">
+      <nav class="pipeline" aria-label="Service Hub sections">
+        <% sections.forEach(function (s) { %>
+          <a href="#<%= s.category %>s"><strong><%= C.SERVICE_CATEGORIES[s.category].plural %></strong><span><%= s.items.length %> shown · <%= intros[s.category].split('.')[0] %>.</span></a>
+        <% }) %>
+      </nav>
+
+      <% sections.forEach(function (s) { %>
+        <section class="hub-section" id="<%= s.category %>s" aria-labelledby="<%= s.category %>-title">
+          <div class="hub-section-head">
+            <span class="step"><%- include('../partials/icon', { name: s.category }) %></span>
+            <div>
+              <h2 id="<%= s.category %>-title"><%= C.SERVICE_CATEGORIES[s.category].plural %></h2>
+              <p><%= intros[s.category] %></p>
+            </div>
+          </div>
+          <% if (s.items.length) { %>
+            <div class="card-grid">
+              <% s.items.forEach(function (item) { %><%- include('../partials/card', { item: item }) %><% }) %>
+            </div>
+          <% } else { %>
+            <%- include('../partials/empty', { heading: 'Nothing here yet', message: 'Be the first: submit a ' + C.SERVICE_CATEGORIES[s.category].label.toLowerCase() + ' through the department.' }) %>
+          <% } %>
+        </section>
+      <% }) %>
+
+      <% if (other.length) { %>
+        <section class="hub-section" aria-labelledby="other-title">
+          <h2 id="other-title">More service work</h2>
+          <div class="card-grid">
+            <% other.forEach(function (item) { %><%- include('../partials/card', { item: item }) %><% }) %>
+          </div>
+        </section>
+      <% } %>
+    </div>
+  </section>
+</main>
+<%- include('../partials/footer') %>

@@ -1,0 +1,14 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="main">
+  <div class="narrow error-wrap">
+    <p class="error-code"><%= status %></p>
+    <h1><%= title %></h1>
+    <p class="lead"><%= message %></p>
+    <div class="hero-actions">
+      <a class="btn" href="/">Home</a>
+      <a class="btn btn-outline" href="/blog">Read the blog</a>
+    </div>
+  </div>
+</main>
+<%- include('partials/footer') %>

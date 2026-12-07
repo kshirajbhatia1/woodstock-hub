@@ -1,0 +1,5 @@
+<div class="empty-state">
+  <h3><%= locals.heading || 'Nothing here yet' %></h3>
+  <p><%= locals.message || 'Check back soon: new work appears here once it has been approved.' %></p>
+  <% if (locals.link) { %><a class="btn btn-outline btn-sm" href="<%= link.href %>"><%= link.label %></a><% } %>
+</div>

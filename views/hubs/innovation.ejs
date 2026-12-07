@@ -1,0 +1,17 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<main id="main">
+  <%- include('../partials/page-banner', { eyebrow: 'Hub 3', heading: 'Innovation Hub', intro: 'Visual, student-led projects and prototypes: what students are designing, testing and building.' }) %>
+  <section class="section-tight">
+    <div class="container">
+      <% if (items.length) { %>
+        <div class="mosaic">
+          <% items.forEach(function (item) { %><%- include('../partials/card', { item: item }) %><% }) %>
+        </div>
+      <% } else { %>
+        <%- include('../partials/empty', { heading: 'No projects yet', message: 'Prototypes and project write-ups will appear here once they are approved.' }) %>
+      <% } %>
+    </div>
+  </section>
+</main>
+<%- include('../partials/footer') %>
