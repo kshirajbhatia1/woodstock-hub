@@ -46,4 +46,12 @@
   document.addEventListener('focusin', function (e) {
     if (e.target.matches && e.target.matches('[data-select-on-focus]')) e.target.select();
   });
+
+  // On narrow screens the admin menu is a sideways-scrolling strip: bring the current section into view.
+  var adminList = document.querySelector('.admin-nav ul');
+  var current = adminList && adminList.querySelector('[aria-current="page"]');
+  if (current && adminList.scrollWidth > adminList.clientWidth) {
+    var item = current.closest('li') || current;
+    adminList.scrollLeft = Math.max(0, item.getBoundingClientRect().left - adminList.getBoundingClientRect().left - 8);
+  }
 })();

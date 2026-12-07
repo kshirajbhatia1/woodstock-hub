@@ -547,7 +547,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--r
 .admin-nav .badge { background: var(--gold); color: var(--racing); border-radius: 999px; font-size: 0.78rem; font-weight: 700; padding: 0.05rem 0.5rem; }
 .admin-nav hr { border: 0; border-top: 1px solid var(--line); margin: 0.5rem 0; }
 @media (max-width: 900px) {
-  .admin-shell { grid-template-columns: 1fr; gap: 1rem; padding-top: 1rem; }
+  .admin-shell { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-top: 1rem; }
   .admin-nav { position: static; padding: 0.5rem; }
   .admin-nav .who { display: none; }
   .admin-nav ul { display: flex; overflow-x: auto; gap: 0.25rem; scrollbar-width: thin; }
@@ -595,10 +595,14 @@ table.data .sub { display: block; font-size: 0.86rem; color: var(--ink-soft); }
 
 .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
 .split-admin { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 1.5rem; align-items: start; }
-@media (max-width: 1240px) { .split-admin { grid-template-columns: 1fr; } }
+@media (max-width: 1240px) { .split-admin { grid-template-columns: minmax(0, 1fr); } }
 .admin .container { width: min(100% - 2rem, 1380px); }
 table.data .title-cell { min-width: 14rem; }
 table.data td[data-label] { white-space: nowrap; }
+@media (max-width: 720px) {
+  table.data.stack .title-cell { min-width: 0; }
+  table.data.stack td[data-label] { white-space: normal; }
+}
 .activity { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
 .activity li { font-size: 0.93rem; border-left: 3px solid var(--line); padding-left: 0.75rem; }
 .activity time { display: block; color: var(--ink-soft); font-size: 0.82rem; }
