@@ -69,6 +69,7 @@ function loadConfig(env = process.env) {
       email: (env.OWNER_EMAIL || '').trim().toLowerCase(),
       password: env.OWNER_PASSWORD || '',
     },
+    sampleContent: toBool(env.SAMPLE_CONTENT, !isProd),
     demoUsers: toBool(env.DEMO_USERS, false) && !isProd,
     demoPassword: env.DEMO_PASSWORD || '',
     warnings,
